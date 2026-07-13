@@ -82,6 +82,21 @@ h3 { font-size: 1.35rem; }
 .btn-sm { padding: 11px 18px; font-size: 0.8rem; }
 .btn-block { width: 100%; }
 
+.quote-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.quote-actions .btn { flex: 1 1 0; min-width: 160px; }
+.indicative-result {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  color: var(--navy);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.indicative-result strong { font-size: 1.15rem; }
+.indicative-result small { display: block; margin-top: 6px; opacity: 0.75; }
+
 /* Header */
 .site-header {
   position: sticky;

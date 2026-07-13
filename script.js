@@ -13,7 +13,68 @@ mainNav.querySelectorAll('a').forEach((link) => {
   });
 });
 
-const WHATSAPP_NUMBER = '254732500300';
+const WHATSAPP_NUMBER = '254114467936';
+
+// Indicative rates in KES per kg, keyed [from][to]. Applies to cargo >= 40 kg.
+const RATE_PER_KG = {
+  'Nairobi':       { 'Kampala': 200, 'Juba': 300, 'Bujumbura': 300, 'Kigali': 300, 'Goma': 300, 'Dar es Salaam': 200 },
+  'Kampala':       { 'Nairobi': 200, 'Juba': 200, 'Bujumbura': 200, 'Kigali': 200, 'Goma': 200, 'Dar es Salaam': 200 },
+  'Juba':          { 'Nairobi': 200, 'Kampala': 200, 'Bujumbura': 400, 'Kigali': 400, 'Goma': 500, 'Dar es Salaam': 400 },
+  'Bujumbura':     { 'Nairobi': 300, 'Kampala': 200, 'Juba': 300, 'Kigali': 200, 'Goma': 200, 'Dar es Salaam': 200 },
+  'Kigali':        { 'Nairobi': 200, 'Kampala': 150, 'Juba': 300, 'Bujumbura': 200, 'Goma': 150, 'Dar es Salaam': 200 },
+  'Goma':          { 'Nairobi': 300, 'Kampala': 200, 'Juba': 300, 'Bujumbura': 200, 'Kigali': 150, 'Dar es Salaam': 300 },
+  'Dar es Salaam': { 'Nairobi': 200, 'Kampala': 200, 'Juba': 300, 'Bujumbura': 200, 'Kigali': 200, 'Goma': 200 },
+};
+const MIN_WEIGHT_KG = 40;
+const UNDER_MIN_FLAT_KES = 2000;
+
+const kes = (n) => `KES ${n.toLocaleString('en-KE')}`;
+
+const indicativeBtn = document.getElementById('indicative-btn');
+const indicativeResult = document.getElementById('indicative-result');
+indicativeBtn.addEventListener('click', () => {
+  const from = document.getElementById('from').value;
+  const to = document.getElementById('to').value;
+  const weightRaw = document.getElementById('weight').value.trim();
+  const weight = parseFloat(weightRaw.replace(/[^0-9.]/g, ''));
+
+  const show = (html) => {
+    indicativeResult.innerHTML = html;
+    indicativeResult.hidden = false;
+  };
+
+  if (from === to) {
+    show('Please choose a different origin and destination.');
+    return;
+  }
+  if (!weightRaw || !isFinite(weight) || weight <= 0) {
+    show('Enter the cargo weight in kg to see an indicative price.');
+    document.getElementById('weight').focus();
+    return;
+  }
+
+  if (weight < MIN_WEIGHT_KG) {
+    show(
+      `<strong>${kes(UNDER_MIN_FLAT_KES)}</strong> — indicative<br>` +
+      `Flat rate for cargo under ${MIN_WEIGHT_KG} kg (${from} → ${to}).` +
+      `<small>Estimate only. Press “Request my quote” for an official quote.</small>`
+    );
+    return;
+  }
+
+  const rate = RATE_PER_KG[from] && RATE_PER_KG[from][to];
+  if (!rate) {
+    show(`We don't have an indicative rate for ${from} → ${to} yet — press “Request my quote” and a dispatcher will price it.`);
+    return;
+  }
+
+  const total = rate * weight;
+  show(
+    `<strong>${kes(total)}</strong> — indicative<br>` +
+    `${weight} kg × ${kes(rate)}/kg (${from} → ${to}).` +
+    `<small>Estimate only. Press “Request my quote” for an official quote.</small>`
+  );
+});
 
 const quoteForm = document.getElementById('quote-form');
 quoteForm.addEventListener('submit', (e) => {
@@ -30,7 +91,7 @@ quoteForm.addEventListener('submit', (e) => {
   }
 
   const lines = [
-    `Quote request via kingcargo.com`,
+    `Quote request via kigalicargo.com`,
     `From: ${from}`,
     `To: ${to}`,
     `Service: ${service}`,
